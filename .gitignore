@@ -7,3 +7,4 @@ functions/lib
 
 # local logs (dev server etc.)
 *.log
+__pycache__/
