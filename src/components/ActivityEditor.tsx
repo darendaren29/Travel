@@ -241,11 +241,11 @@ export default function ActivityEditor() {
 
         {canNavigate(a) && (
           <div className="field">
-            <label>導航</label>
+            <label>在地圖開啟</label>
             <div className="nav-row">
               {navLinks(trip, a).map((l) => (
                 <a key={l.key} className="btn sm" href={l.url} target="_blank" rel="noopener noreferrer">
-                  🧭 {l.name}
+                  📍 {l.name}
                 </a>
               ))}
             </div>

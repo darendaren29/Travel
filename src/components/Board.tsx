@@ -778,7 +778,7 @@ function CardView({
       {nav && !overlay && (
         <button
           className="nav"
-          title={`用 ${nav.name} 導航`}
+          title={`在 ${nav.name} 開啟這個地點`}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation()

@@ -6,7 +6,6 @@ export const isKorea = (destination: string): boolean =>
 
 const hasGeo = (a: Activity): a is Activity & { lat: number; lng: number } => a.lat != null && a.lng != null
 const label = (a: Activity) => a.location || a.title
-const point = (a: Activity) => (hasGeo(a) ? `${a.lat},${a.lng}` : label(a))
 
 export interface NavLink {
   key: 'google' | 'apple' | 'kakao' | 'naver'
@@ -14,8 +13,14 @@ export interface NavLink {
   url: string
 }
 
+/**
+ * Google Maps showing the place itself (its info card), not directions to it. With coordinates the
+ * name is searched around that point, so the right place comes up even when the name is ambiguous.
+ */
 export const googleUrl = (a: Activity): string =>
-  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(point(a))}`
+  hasGeo(a)
+    ? `https://www.google.com/maps/search/${encodeURIComponent(label(a))}/@${a.lat},${a.lng},17z`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label(a))}`
 
 export const appleUrl = (a: Activity): string =>
   hasGeo(a)
