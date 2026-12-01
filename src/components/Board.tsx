@@ -96,7 +96,11 @@ export default function Board() {
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     // Long-press to drag on touch devices so a normal swipe still scrolls the list.
     useSensor(GripAwareTouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    // Space picks a card up for keyboard dragging; Enter is left free to open it.
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] },
+    }),
   )
 
   type Loc = { day: number; index: number; group?: string }
@@ -377,21 +381,21 @@ function SpareColumn({
             <span className="day-date">不排時間 · {spares.length} 個</span>
           </span>
           <span className="day-tools">
-            <button className="btn sm ghost ai-day" onClick={onAi} title="AI 協作：請 Claude 依這個區塊的範圍推薦或整理備用景點">
+            <button className="btn sm ghost ai-day" onClick={onAi} title="AI 協作：請 Claude 依這個區塊的範圍推薦或整理備用景點" aria-label="AI 協作：請 Claude 依這個區塊的範圍推薦或整理備用景點">
               ✨
             </button>
             {count > 1 && (
               <>
-                <button className="btn sm ghost" onClick={() => moveSpareGroup(group.id, -1)} disabled={position === 0} title="往前移">
+                <button className="btn sm ghost" onClick={() => moveSpareGroup(group.id, -1)} disabled={position === 0} title="往前移" aria-label="往前移">
                   ◀
                 </button>
-                <button className="btn sm ghost" onClick={() => moveSpareGroup(group.id, 1)} disabled={position === count - 1} title="往後移">
+                <button className="btn sm ghost" onClick={() => moveSpareGroup(group.id, 1)} disabled={position === count - 1} title="往後移" aria-label="往後移">
                   ▶
                 </button>
               </>
             )}
             {real && (
-              <button className="btn sm ghost remove" onClick={onRemove} title="刪除這個備用區塊">
+              <button className="btn sm ghost remove" onClick={onRemove} title="刪除這個備用區塊" aria-label="刪除這個備用區塊">
                 ✕
               </button>
             )}
@@ -538,25 +542,25 @@ function DayColumn({ trip, index, isOver, today, onAi }: { trip: Trip; index: nu
             </span>
           </span>
           <span className="day-tools">
-            <button className="btn sm ghost ai-day" onClick={onAi} title="AI 協作：用一句話調整這一天">
+            <button className="btn sm ghost ai-day" onClick={onAi} title="AI 協作：用一句話調整這一天" aria-label="AI 協作：用一句話調整這一天">
               ✨
             </button>
             {routeUrl && (
-              <button className="btn sm ghost" onClick={() => openUrl(routeUrl)} title="在 Google 地圖開啟當日路線">
+              <button className="btn sm ghost" onClick={() => openUrl(routeUrl)} title="在 Google 地圖開啟當日路線" aria-label="在 Google 地圖開啟當日路線">
                 🧭
               </button>
             )}
             {canOptimize && (
-              <button className="btn sm ghost" onClick={() => void onOptimize()} disabled={optimizing} title="依移動時間自動排出最佳順序">
+              <button className="btn sm ghost" onClick={() => void onOptimize()} disabled={optimizing} title="依移動時間自動排出最佳順序" aria-label="依移動時間自動排出最佳順序">
                 {optimizing ? '…' : '🔀'}
               </button>
             )}
             {needsRetime && (
-              <button className="btn sm ghost warn" onClick={() => retimeDay(index, travel)} title="有活動趕不上：依交通時間把後面的活動往後推">
+              <button className="btn sm ghost warn" onClick={() => retimeDay(index, travel)} title="有活動趕不上：依交通時間把後面的活動往後推" aria-label="有活動趕不上：依交通時間把後面的活動往後推">
                 ⏩
               </button>
             )}
-            <button className="btn sm ghost remove" onClick={onRemove} disabled={trip.days.length <= 1} title="刪除此天">
+            <button className="btn sm ghost remove" onClick={onRemove} disabled={trip.days.length <= 1} title="刪除此天" aria-label="刪除此天">
               ✕
             </button>
           </span>
@@ -714,9 +718,24 @@ function Gap({ trip, prev, cur, leg, routesEnabled }: { trip: Trip; prev: Activi
 
 function SortableCard({ activity, conflict }: { activity: Activity; conflict: boolean }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: activity.id })
+  const select = useStore((s) => s.select)
   const style = { transform: CSS.Translate.toString(transform), transition }
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      aria-label={`${activity.start ? `${activity.start}–${activity.end} ` : ''}${activity.title}：Enter 開啟編輯，空白鍵拖曳`}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && e.target === e.currentTarget && !isDragging) {
+          e.preventDefault()
+          select(activity.id)
+          return
+        }
+        listeners?.onKeyDown?.(e)
+      }}
+    >
       <CardView activity={activity} conflict={conflict} dragging={isDragging} />
     </div>
   )
@@ -779,6 +798,7 @@ function CardView({
         <button
           className="nav"
           title={`在 ${nav.name} 開啟這個地點`}
+          aria-label={`在 ${nav.name} 開啟「${a.title}」`}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation()

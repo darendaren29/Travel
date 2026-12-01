@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { APIProvider, AdvancedMarker, InfoWindow, Map, useMap } from '@vis.gl/react-google-maps'
 import { GOOGLE_MAPS_API_KEY, GOOGLE_MAP_ID } from '../config'
 import { CATEGORY_META, type Activity, type Trip } from '../types'
-import { formatMoney } from '../utils'
+import { formatMoney, inkOn } from '../utils'
 import { navLinks } from '../nav'
 import { dayLegs, decodePolyline } from '../routes'
 import { groupLabel, isSpareGroup, type DayGroup } from './MapView'
@@ -63,7 +63,7 @@ export default function GoogleMapPane({ trip, days, hidden, selectedId, onSelect
           d.activities.map((a, n) =>
             hasGeo(a) ? (
               <AdvancedMarker key={a.id} position={{ lat: a.lat, lng: a.lng }} onClick={() => onSelect(a.id)} title={a.title} zIndex={selectedId === a.id ? 10 : 1}>
-                <div className={`marker-pin ${selectedId === a.id ? 'selected' : ''}`} style={{ background: d.color }}>
+                <div className={`marker-pin ${selectedId === a.id ? 'selected' : ''}`} style={{ background: d.color, color: inkOn(d.color) }}>
                   <span>{n + 1}</span>
                 </div>
               </AdvancedMarker>

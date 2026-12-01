@@ -69,6 +69,16 @@ export const formatMoney = (n: number, currency: string): string => {
 
 export const dayColor = (index: number): string => DAY_COLORS[index % DAY_COLORS.length]
 
+/** Text colour for a label on a coloured fill: white or ink, whichever reads better (WCAG contrast). */
+export const inkOn = (hex: string): string => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex)
+  if (!m) return '#fff'
+  const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+  const n = parseInt(m[1], 16)
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.061 ? '#fff' : '#1d1a15'
+}
+
 /** Activities of a day, sorted by start time. */
 export const dayActivities = (trip: Trip, dayIndex: number): Activity[] => {
   const day = trip.days[dayIndex]

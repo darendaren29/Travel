@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useStore, useCurrentTrip } from '../store'
 import { CATEGORIES, CATEGORY_META, type Activity } from '../types'
 import { duration, formatDuration, spareGroupsOf } from '../utils'
@@ -33,6 +33,8 @@ export default function ActivityEditor() {
   }, [activity?.id, activity?.location])
   // Esc closes the panel (hooks must run before the early return below).
   useEscape(() => select(null), Boolean(activity))
+  // Ties each field label to its control, so screen readers announce it and a click on it focuses the control.
+  const fid = useId()
 
   if (!activity) return null
   const a = activity
@@ -95,7 +97,7 @@ export default function ActivityEditor() {
     <aside className="panel">
       <div className="panel-head">
         <span>編輯活動</span>
-        <button className="btn sm ghost" onClick={() => select(null)} title="關閉">
+        <button className="btn sm ghost" onClick={() => select(null)} title="關閉" aria-label="關閉編輯面板">
           ✕
         </button>
       </div>
@@ -111,8 +113,8 @@ export default function ActivityEditor() {
         )}
 
         <div className="field">
-          <label>名稱</label>
-          <input value={a.title} onChange={(e) => patch({ title: e.target.value })} autoFocus />
+          <label htmlFor={`${fid}-title`}>名稱</label>
+          <input id={`${fid}-title`} value={a.title} onChange={(e) => patch({ title: e.target.value })} autoFocus />
         </div>
 
         <div className="field">
@@ -137,12 +139,12 @@ export default function ActivityEditor() {
           <>
             <div className="row">
               <div className="field">
-                <label>開始</label>
-                <input type="time" value={a.start} onChange={(e) => patch({ start: e.target.value })} />
+                <label htmlFor={`${fid}-start`}>開始</label>
+                <input id={`${fid}-start`} type="time" value={a.start} onChange={(e) => patch({ start: e.target.value })} />
               </div>
               <div className="field">
-                <label>結束</label>
-                <input type="time" value={a.end} onChange={(e) => patch({ end: e.target.value })} />
+                <label htmlFor={`${fid}-end`}>結束</label>
+                <input id={`${fid}-end`} type="time" value={a.end} onChange={(e) => patch({ end: e.target.value })} />
               </div>
             </div>
             <div className="coords">時長：{formatDuration(duration(a))}</div>
@@ -151,8 +153,9 @@ export default function ActivityEditor() {
 
         <div className="row">
           <div className="field">
-            <label>所屬天數</label>
+            <label htmlFor={`${fid}-day`}>所屬天數</label>
             <select
+              id={`${fid}-day`}
               value={spare ? `spare:${groupId}` : String(dayIndex)}
               onChange={(e) => {
                 const v = e.target.value
@@ -173,15 +176,16 @@ export default function ActivityEditor() {
             </select>
           </div>
           <div className="field">
-            <label>花費（{trip.currency}）</label>
-            <input type="number" min={0} value={a.cost || ''} placeholder="0" onChange={(e) => patch({ cost: Number(e.target.value) || 0 })} />
+            <label htmlFor={`${fid}-cost`}>花費（{trip.currency}）</label>
+            <input id={`${fid}-cost`} type="number" min={0} value={a.cost || ''} placeholder="0" onChange={(e) => patch({ cost: Number(e.target.value) || 0 })} />
           </div>
         </div>
 
         <div className="field">
-          <label>地點</label>
+          <label htmlFor={`${fid}-place`}>地點</label>
           <div className="row">
             <input
+              id={`${fid}-place`}
               value={query}
               placeholder={googleSearch ? '輸入店名或景點（Google 搜尋）' : '輸入地名後搜尋'}
               onChange={(e) => setQuery(e.target.value)}
@@ -253,8 +257,8 @@ export default function ActivityEditor() {
         )}
 
         <div className="field">
-          <label>備註</label>
-          <textarea value={a.notes ?? ''} onChange={(e) => patch({ notes: e.target.value })} placeholder="訂位代號、注意事項…" />
+          <label htmlFor={`${fid}-notes`}>備註</label>
+          <textarea id={`${fid}-notes`} value={a.notes ?? ''} onChange={(e) => patch({ notes: e.target.value })} placeholder="訂位代號、注意事項…" />
         </div>
       </div>
 

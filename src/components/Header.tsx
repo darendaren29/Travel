@@ -63,10 +63,17 @@ export default function Header() {
   )
 
   const tabs = (
-    <nav className="tabs">
+    <nav className="tabs" aria-label="功能分頁">
       {VIEWS.map((v) => (
-        <button key={v.key} className={view === v.key ? 'active' : ''} onClick={() => setView(v.key)} title={v.label}>
-          <span className="ic">{v.icon}</span> <span className="lbl">{v.label}</span>
+        <button
+          key={v.key}
+          className={view === v.key ? 'active' : ''}
+          onClick={() => setView(v.key)}
+          title={v.label}
+          aria-label={v.label}
+          aria-current={view === v.key ? 'page' : undefined}
+        >
+          <span className="ic" aria-hidden="true">{v.icon}</span> <span className="lbl">{v.label}</span>
         </button>
       ))}
     </nav>
@@ -87,7 +94,7 @@ export default function Header() {
           </small>
         </div>
         {tabs}
-        <button className="btn sm ai" onClick={() => setAiOpen(true)} title="用 Claude 產生行程">
+        <button className="btn sm ai" onClick={() => setAiOpen(true)} title="用 Claude 產生行程" aria-label="用 Claude 產生行程">
           ✨
         </button>
         {dialogs}
@@ -105,7 +112,7 @@ export default function Header() {
       </div>
 
       <div className="trip-meta">
-        <select value={trip.id} onChange={(e) => switchTrip(e.target.value)} title="切換旅程">
+        <select value={trip.id} onChange={(e) => switchTrip(e.target.value)} title="切換旅程" aria-label="切換旅程">
           {trips.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
@@ -113,7 +120,7 @@ export default function Header() {
             </option>
           ))}
         </select>
-        <button className="btn sm" onClick={() => createTrip()} title="建立新旅程">
+        <button className="btn sm" onClick={() => createTrip()} title="建立新旅程" aria-label="建立新旅程">
           ＋ <span className="lbl">新旅程</span>
         </button>
         <button className="btn sm ghost danger del" onClick={onDelete} title={isOwner ? '刪除此旅程' : '退出共編'}>
@@ -124,7 +131,7 @@ export default function Header() {
       {tabs}
 
       <div className="actions">
-        <button className="btn sm ai" onClick={() => setAiOpen(true)} title="用 Claude 產生行程">
+        <button className="btn sm ai" onClick={() => setAiOpen(true)} title="用 Claude 產生行程" aria-label="AI 產生行程">
           ✨ <span className="lbl">AI 產生</span>
         </button>
         <input ref={fileRef} type="file" accept="application/json" hidden onChange={onImport} />

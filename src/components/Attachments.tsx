@@ -48,10 +48,10 @@ export default function Attachments({ activity }: { activity: Activity }) {
               <button className="nm" onClick={() => void run(d, openFile)} disabled={busy === d.id} title="開啟">
                 {d.name}
               </button>
-              <button className="btn sm ghost" onClick={() => void run(d, downloadFile)} disabled={busy === d.id} title="下載">
+              <button className="btn sm ghost" onClick={() => void run(d, downloadFile)} disabled={busy === d.id} title="下載" aria-label="下載">
                 ⬇
               </button>
-              <button className="btn sm ghost" onClick={() => updateTripDoc(d.id, { activityId: undefined })} title="取消連結">
+              <button className="btn sm ghost" onClick={() => updateTripDoc(d.id, { activityId: undefined })} title="取消連結" aria-label="取消連結">
                 ✕
               </button>
             </li>
@@ -89,7 +89,7 @@ export default function Attachments({ activity }: { activity: Activity }) {
             ))}
           </select>
         )}
-        <button className="btn sm ghost" style={{ flex: '0 0 auto' }} onClick={() => setView('docs')} title="開啟票券夾">
+        <button className="btn sm ghost" style={{ flex: '0 0 auto' }} onClick={() => setView('docs')} title="開啟票券夾" aria-label="開啟票券夾">
           🎫
         </button>
       </div>

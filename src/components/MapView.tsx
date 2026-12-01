@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Polyline, Popup, useMap, useMapEvents 
 import L from 'leaflet'
 import { useStore, useCurrentTrip } from '../store'
 import { CATEGORY_META, type Activity, type Trip } from '../types'
-import { dayActivities, dayColor, formatMoney, spareGroupActivities, spareGroupsOf } from '../utils'
+import { dayActivities, dayColor, formatMoney, inkOn, spareGroupActivities, spareGroupsOf } from '../utils'
 import { BASEMAPS, resolveBasemap, type BasemapKey } from '../basemaps'
 import { navLinks } from '../nav'
 import { useGooglePlaces } from '../places'
@@ -107,7 +107,7 @@ export default function MapView() {
                 className={`item ${selectedActivityId === a.id ? 'selected' : ''} ${hasGeo(a) ? '' : 'nogeo'}`}
                 onClick={() => select(a.id)}
               >
-                <span className={`n ${hasGeo(a) ? '' : 'nogeo'}`} style={{ background: hasGeo(a) ? d.color : undefined }}>
+                <span className={`n ${hasGeo(a) ? '' : 'nogeo'}`} style={hasGeo(a) ? { background: d.color, color: inkOn(d.color) } : undefined}>
                   {n + 1}
                 </span>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -156,7 +156,7 @@ export default function MapView() {
 const pinIcon = (color: string, n: number, selected: boolean) =>
   L.divIcon({
     className: '',
-    html: `<div class="marker-pin ${selected ? 'selected' : ''}" style="background:${color}"><span>${n}</span></div>`,
+    html: `<div class="marker-pin ${selected ? 'selected' : ''}" style="background:${color};color:${inkOn(color)}"><span>${n}</span></div>`,
     iconSize: [26, 26],
     iconAnchor: [13, 26],
     popupAnchor: [0, -26],

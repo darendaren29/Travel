@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useStore, useCurrentTrip } from '../store'
 import { CATEGORIES, CATEGORY_META, type Category, type Expense, type Person, type Trip } from '../types'
@@ -91,7 +91,7 @@ export default function SplitView() {
               add()
             }}
           >
-            <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={user?.name ? `例如：${user.name}` : '旅伴名字'} autoFocus />
+            <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={user?.name ? `例如：${user.name}` : '旅伴名字'} aria-label="旅伴名字" autoFocus />
             <button className="btn primary" type="submit" style={{ flex: '0 0 auto' }} disabled={!newName.trim()}>
               ＋ 加入
             </button>
@@ -186,7 +186,7 @@ export default function SplitView() {
               add()
             }}
           >
-            <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="再加一位旅伴" />
+            <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="再加一位旅伴" aria-label="新旅伴名字" />
             <button className="btn" type="submit" style={{ flex: '0 0 auto' }} disabled={!newName.trim()}>
               ＋ 加入
             </button>
@@ -221,7 +221,20 @@ export default function SplitView() {
                     const payer = byId.get(e.paidBy)
                     const parts = e.participants.map((id) => byId.get(id)?.name ?? '？')
                     return (
-                      <li key={e.id} className={`expense ${e.kind}`} onClick={() => setEditing(e)} title="點一下編輯">
+                      <li
+                        key={e.id}
+                        className={`expense ${e.kind}`}
+                        onClick={() => setEditing(e)}
+                        onKeyDown={(ev) => {
+                          if (ev.key === 'Enter' || ev.key === ' ') {
+                            ev.preventDefault()
+                            setEditing(e)
+                          }
+                        }}
+                        role="button"
+                        tabIndex={0}
+                        title="點一下編輯"
+                      >
                         <span className="ex-ic" style={{ '--cat': CATEGORY_META[e.category].color } as React.CSSProperties}>
                           {e.kind === 'transfer' ? '↩︎' : CATEGORY_META[e.category].icon}
                         </span>
@@ -351,6 +364,7 @@ function ExpenseDialog({ trip, expense, onClose, onDelete }: { trip: Trip; expen
   const [currency, setCurrency] = useState((expense?.currency || trip.currency).toUpperCase())
   const [rate, setRate] = useState(expense?.rate ? String(expense.rate) : trip.rates?.[currency] ? String(trip.rates[currency]) : '')
   useEscape(onClose)
+  const fid = useId()
 
   const foreign = currency !== trip.currency
   const rateNum = Number(rate) || 0
@@ -426,11 +440,11 @@ function ExpenseDialog({ trip, expense, onClose, onDelete }: { trip: Trip; expen
         )}
         <div className="row wrap">
           <div className="field title-field">
-            <label>{kind === 'transfer' ? '說明' : '名稱'}</label>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'transfer' ? '例如：還上次的晚餐' : '例如：第一天晚餐'} autoFocus />
+            <label htmlFor={`${fid}-title`}>{kind === 'transfer' ? '說明' : '名稱'}</label>
+            <input id={`${fid}-title`} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'transfer' ? '例如：還上次的晚餐' : '例如：第一天晚餐'} autoFocus />
           </div>
           <div className="field amount-field">
-            <label>金額</label>
+            <label htmlFor={`${fid}-amount`}>金額</label>
             <div className="amount-row">
               <select value={currency} onChange={(e) => pickCurrency(e.target.value)} aria-label="幣別" title="這筆用什麼幣別付的">
                 {currencyOptions.map((c) => (
@@ -440,7 +454,7 @@ function ExpenseDialog({ trip, expense, onClose, onDelete }: { trip: Trip; expen
                 ))}
                 <option value="__other">其他…</option>
               </select>
-              <input type="number" inputMode="decimal" min={0} step="any" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
+              <input id={`${fid}-amount`} type="number" inputMode="decimal" min={0} step="any" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0" />
             </div>
           </div>
         </div>
@@ -462,8 +476,8 @@ function ExpenseDialog({ trip, expense, onClose, onDelete }: { trip: Trip; expen
         )}
         <div className="row">
           <div className="field">
-            <label>{kind === 'transfer' ? '誰還錢' : '誰付的'}</label>
-            <select value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
+            <label htmlFor={`${fid}-payer`}>{kind === 'transfer' ? '誰還錢' : '誰付的'}</label>
+            <select id={`${fid}-payer`} value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -472,8 +486,8 @@ function ExpenseDialog({ trip, expense, onClose, onDelete }: { trip: Trip; expen
             </select>
           </div>
           <div className="field">
-            <label>日期</label>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <label htmlFor={`${fid}-date`}>日期</label>
+            <input id={`${fid}-date`} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
         </div>
         <div className="field">
@@ -540,8 +554,8 @@ function ExpenseDialog({ trip, expense, onClose, onDelete }: { trip: Trip; expen
           </div>
         )}
         <div className="field">
-          <label>備註</label>
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="選填" />
+          <label htmlFor={`${fid}-note`}>備註</label>
+          <input id={`${fid}-note`} value={note} onChange={(e) => setNote(e.target.value)} placeholder="選填" />
         </div>
         <div className="actions">
           {!isNew && (
